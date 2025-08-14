@@ -1,103 +1,234 @@
-import Image from "next/image";
+"use client";
+import Image from 'next/image'
+import React, { useState } from 'react'
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import "remixicon/fonts/remixicon.css";
 
-export default function Home() {
+function Page() {
+  let [showContent, setShowContent]=useState(false);
+
+  useGSAP(()=>{
+    const tl= gsap.timeline();
+    tl.to(".vi-mask-group", {
+      rotate: 10,
+      duration: 2,
+      ease: "Power4.easeInOut",
+      transformOrigin:"50% 50%",
+
+    })
+    .to(".vi-mask-group", {
+      scale:10,
+      duration: 2,
+      delay: -1.8,
+      ease: "Expo.easeInOut",
+      transformOrigin:"50% 50%",
+      opacity: 0,
+      onUpdate: function(){
+        if(this.progress()>=.9){
+          const svgElem = document.querySelector(".svg");
+          if (svgElem) {
+            svgElem.remove();
+            setShowContent(true);
+            this.kill();
+          }
+        }
+      }
+    });
+  });
+
+  useGSAP(()=>{
+    if (!showContent) return;
+
+    gsap.to(".main", {
+      rotate: 0,
+      scale: 1,
+      duration: 2,
+      delay: -1,
+      ease: "Expo.easeInOut",
+    });
+    gsap.to(".sky", {
+      rotate: 0,
+      scale: 1,
+      duration: 2,
+      delay: -.8,
+      ease: "Expo.easeInOut",
+    });
+    gsap.to(".bg", {
+      rotate: 0,
+      scale: 1,
+      duration: 2,
+      delay: -.8,
+      ease: "Expo.easeInOut",
+    });
+    
+
+    const main = document.querySelector(".main");
+    main?.addEventListener("mousemove",function(e){
+      const xMove = (e.clientX/window.innerWidth - .5)*40;
+      gsap.to(".imagesdiv .text", {
+        x: `${xMove * 0.4}%`,
+        // duration: 0.5,
+        // ease: "power2.out"
+      });
+      gsap.to(".sky", {
+        x: `${xMove * 0.2}%`,
+        // duration: 0.5,
+        // ease: "power2.out"
+      });
+      gsap.to(".bg", {
+        x: `${xMove * 0.9}%`,
+        // duration: 0.5,
+        // ease: "power2.out"
+      });
+    })
+  },[showContent]);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      <div className="svg flex items-center justify-center fixed top-0 left-0 z-[100] w-full h-screen overflow-hidden bg-[#000]">
+        <svg
+          viewBox="0 0 800 600"
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute w-full h-full"
+        >
+          <defs>
+            <mask id="viMask">
+              <rect width="100%" height="100%" fill="black" />
+              <g className="vi-mask-group">
+                <text
+                  x="50%"
+                  y="50%"
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fill="white"
+                  fontSize="250"
+                  fontFamily="Arial Black"
+                >
+                  PANTHEON
+                </text>
+              </g>
+            </mask>
+          </defs>
+          <foreignObject width="100%" height="100%" mask="url(#viMask)">
+            <div style={{ width: "100%", height: "100%" }}>
+              <Image
+                src="/bg.png"
+                alt="Background"
+                fill
+                style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                priority
+              />
+            </div>
+          </foreignObject>
+        </svg>
+      </div>
+      {showContent && (
+        <div className="main w-full rotate-[-10deg] scale-[1.7]">
+          <div className="landing w-full h-screen bg-black text-white">
+            <div className="navbar absolute top-0 left-0 z-[10] w-full py-10 px-10 ">
+              <div className="logo flex gap-7">
+                <div className="lines flex flex-col gap-[5px] ">
+                  <div className="line w-10 h-[3px] bg-white mb-0"></div>
+                  <div className="line w-8 h-[3px] bg-white mb-0"></div>
+                  <div className="line w-5 h-[3px] bg-white mb-0"></div>
+                </div>
+                <h3 className="text-4xl mt-[-11px] leading-none">Rockstar</h3>
+              </div>
+            </div>
+            <div className="imagesdiv overflow-hidden relative w-full h-screen ">
+              <Image
+                src="/sky.png"
+                alt="SKY"
+                fill
+                className="sky scale-[1.5] rotate-[-20deg] absolute top-0 left-0"
+                style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                priority
+              />
+              <Image
+                src="/bg.png"
+                alt="Background"
+                fill
+                className="absolute  scale-[1.8] rotate-[-3deg] bg top-0 left-0"
+                style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                priority
+              />
+              <div className="text character text-white flex flex-col gap-4 absolute top-8 left-1/2 -translate-x-1/2">
+                <h1 className='text-[8rem] -ml-40 leading-none'>Grand</h1>
+                <h1 className='text-[8rem] -ml-20 leading-none'>Theft</h1>
+                <h1 className='text-[8rem] -ml-40 leading-none'>Auto</h1>
+              </div>
+              <img
+                src="/girlbg.png"
+                alt="Background"
+                className="absolute -bottom-[63%] scale-[.7] left-1/2 -translate-x-1/2"
+                
+              />
+            </div>
+            <div className="btmbar text-white absolute bottom-0 left-0 w-full py-15 px-10 bg-gradient-to-t from-black to-transparent">
+              <div className="flex gap-4 items-center">
+                <i className="text-4xl ri-arrow-down-line"></i>
+                <h3 className="text-xl font-[Helventica_Now_Display] ">
+                  Scroll Down
+                </h3>
+              </div>
+              <img
+                src="/ps5.png"
+                alt="ps5"
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[55px]"
+              />
+            </div>
+          </div>
+          <div className="w-full h-screen flex items-center justify-center bg-black">
+            <div className="cntnr flex text-white w-full h-[80%] ">
+              <div className="limg relative w-1/2 h-full">
+                <img
+                  className="absolute scale-[1.1] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                  src="./imag.png"
+                  alt=""
+                />
+              </div>
+              <div className="rg w-[30%] py-30">
+                <h1 className="text-8xl">Still Running,</h1>
+                <h1 className="text-8xl">Not Hunting</h1>
+                <p className="mt-10 text-xl font-[Helvetica_Now_Display]">
+                  Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+                  Distinctio possimus, asperiores nam, omnis inventore nesciunt
+                  a architecto eveniet saepe, ducimus necessitatibus at
+                  voluptate.
+                </p>
+                <p className="mt-3 text-xl font-[Helvetica_Now_Display]">
+                  Lorem ipsum dolor sit amet consectetur adipisicing elit. At
+                  eius illum fugit eligendi nesciunt quia similique velit
+                  excepturi soluta tenetur illo repellat consectetur laborum
+                  eveniet eaque, dicta, hic quisquam? Ex cupiditate ipsa nostrum
+                  autem sapiente.
+                </p>
+                <p className="mt-10 text-xl font-[Helvetica_Now_Display]">
+                  Lorem ipsum dolor sit amet consectetur adipisicing elit. At
+                  eius illum fugit eligendi nesciunt quia similique velit
+                  excepturi soluta tenetur illo repellat consectetur laborum
+                  eveniet eaque, dicta, hic quisquam? Ex cupiditate ipsa nostrum
+                  autem sapiente.
+                </p>
+                <button className="bg-yellow-500 px-10 py-10 text-black mt-10 text-4xl">
+                  Download Now
+                </button>
+              </div>
+            </div>
+          </div>
+          {/* <div className='w-full h-screen px-10 flex items-center justify-center bg-black'>
+            <div className='cntr w-full h-[80%] '>
+              <div className='limg relative w-1/2'>
+                  <img className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2' src="./imag.png" alt="left" />
+              </div> 
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            </div>
+          </div> */}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      )}
+    </>
   );
 }
+
+export default Page
